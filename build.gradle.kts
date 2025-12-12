@@ -49,7 +49,7 @@ openApi {
   waitTimeInSeconds.set(30)
 }
 
-// Task to generate TypeScript types from OpenAPI spec
+// Task to generate TypeScript types from OpenAPI spec (for initial build)
 tasks.register<Exec>("generateFrontendTypes") {
   group = "build"
   description = "Generate TypeScript types from OpenAPI specification"
@@ -69,6 +69,36 @@ tasks.register<Exec>("generateFrontendTypes") {
   onlyIf {
     layout.buildDirectory.file("openapi/openapi.json").get().asFile.exists()
   }
+}
+
+// Task to generate types from live endpoint (for DevTools auto-reload)
+tasks.register<Exec>("generateTypesFromLiveEndpoint") {
+  group = "build"
+  description = "Generate TypeScript types from live running server"
+
+  workingDir("src/main/frontend")
+
+  // Generate types from live endpoint
+  commandLine("bash", "-c", """
+    export NVM_DIR="${'$'}HOME/.nvm"
+    [ -s "${'$'}NVM_DIR/nvm.sh" ] && . "${'$'}NVM_DIR/nvm.sh"
+
+    # Check if server is responding
+    if curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/v3/api-docs | grep -q "200"; then
+      echo "Server is running, generating types..."
+      npx openapi-typescript http://localhost:8080/api/v3/api-docs -o ./src/api/schema.d.ts
+    else
+      echo "Server not ready yet, skipping type generation"
+    fi
+  """.trimIndent())
+
+  // Don't fail build if server isn't ready
+  isIgnoreExitValue = true
+}
+
+// Hook into classes task for automatic regeneration on compile
+tasks.named("classes") {
+  finalizedBy("generateTypesFromLiveEndpoint")
 }
 
 // Make bootRun depend on type generation for development
