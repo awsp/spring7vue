@@ -1,13 +1,13 @@
-package com.example.spring7trio;
+package com.example.spring7vue;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class Spring7trioApplication {
+public class SpringVueApplication {
 
   public static void main(String[] args) {
-    SpringApplication.run(Spring7trioApplication.class, args);
+    SpringApplication.run(SpringVueApplication.class, args);
   }
 
 }

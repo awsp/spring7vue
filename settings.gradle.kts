@@ -1,1 +1,1 @@
-rootProject.name = "spring7trio"
+rootProject.name = "spring7vue"

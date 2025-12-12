@@ -7,7 +7,7 @@ plugins {
 
 group = "com.example"
 version = "0.0.1-SNAPSHOT"
-description = "spring7trio"
+description = "spring7vue"
 
 java {
   toolchain {
